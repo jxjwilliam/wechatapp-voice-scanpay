@@ -1,0 +1,100 @@
+<!-- 扫码支付页 -->
+<view class="pay-container">
+  <!-- 支付结果页 -->
+  <view wx:if="{{payResult === 'success'}}" class="result-card">
+    <view class="result-icon success">✅</view>
+    <view class="result-title">支付成功</view>
+    <view class="result-detail">
+      <view class="detail-row">
+        <text class="detail-label">订单号</text>
+        <text class="detail-value">{{payData.orderId}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">金额</text>
+        <text class="detail-value amount">¥{{payData.amount}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">时间</text>
+        <text class="detail-value">{{payData.time}}</text>
+      </view>
+    </view>
+    <button class="btn-reset" bindtap="resetPay">继续支付</button>
+  </view>
+
+  <view wx:elif="{{payResult === 'fail'}}" class="result-card">
+    <view class="result-icon fail">❌</view>
+    <view class="result-title">支付失败</view>
+    <view class="result-detail">
+      <text>{{payData.message}}</text>
+    </view>
+    <button class="btn-reset" bindtap="resetPay">重新支付</button>
+  </view>
+
+  <!-- 支付表单 -->
+  <view wx:else class="pay-form">
+    <!-- 扫码区域 -->
+    <view class="scan-section">
+      <view class="scan-card" bindtap="scanCode">
+        <view class="scan-icon" wx:if="{{!qrContent}}">📷</view>
+        <view class="scan-icon" wx:else>✅</view>
+        <view class="scan-text" wx:if="{{!qrContent}}">点击扫描二维码</view>
+        <view class="scan-text scanned" wx:else>已扫码</view>
+      </view>
+      
+      <view class="qr-info" wx:if="{{qrContent}}">
+        <text class="qr-label">收款方：</text>
+        <text class="qr-value">{{qrContent}}</text>
+      </view>
+    </view>
+
+    <!-- 金额输入 -->
+    <view class="amount-section">
+      <view class="section-title">支付金额</view>
+      <view class="amount-input-wrap">
+        <text class="amount-symbol">¥</text>
+        <input class="amount-input" 
+               type="digit"
+               placeholder="0.00"
+               value="{{amount}}"
+               bindinput="onAmountInput"/>
+      </view>
+    </view>
+
+    <!-- 支付按钮 -->
+    <button class="pay-btn" bindtap="openPasswordModal">确认支付</button>
+
+    <!-- 提示 -->
+    <view class="pay-hint">
+      * Demo 演示，不会产生实际扣款
+    </view>
+  </view>
+
+  <!-- 密码弹窗 -->
+  <view class="modal-mask" wx:if="{{showPasswordModal}}" bindtap="closePasswordModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">请输入支付密码</view>
+      <view class="modal-amount">¥{{amount}}</view>
+      
+      <!-- 密码点 -->
+      <view class="password-dots">
+        <view class="pwd-dot {{password.length >= 1 ? 'filled' : ''}}"></view>
+        <view class="pwd-dot {{password.length >= 2 ? 'filled' : ''}}"></view>
+        <view class="pwd-dot {{password.length >= 3 ? 'filled' : ''}}"></view>
+        <view class="pwd-dot {{password.length >= 4 ? 'filled' : ''}}"></view>
+        <view class="pwd-dot {{password.length >= 5 ? 'filled' : ''}}"></view>
+        <view class="pwd-dot {{password.length >= 6 ? 'filled' : ''}}"></view>
+      </view>
+
+      <!-- 密码输入框（隐藏） -->
+      <input class="pwd-input" 
+             type="number"
+             focus="{{showPasswordModal}}"
+             maxlength="6"
+             value="{{password}}"
+             bindinput="onPasswordInput"/>
+
+      <view class="modal-hint">Demo: 任意6位数字</view>
+      <button class="modal-close" bindtap="closePasswordModal">取消</button>
+    </view>
+  </view>
+</view>

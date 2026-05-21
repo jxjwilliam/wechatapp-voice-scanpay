@@ -1,0 +1,24 @@
+# Environment — API keys
+server/.env
+
+# Dependencies
+node_modules/
+
+# Runtime uploads (audio files)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# WeChat DevTools
+miniprogram/.package.json
+.gitkeep

@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/chat/chat",
+    "pages/pay/pay"
+  ],
+  "window": {
+    "navigationBarTitleText": "AI语音助手",
+    "navigationBarBackgroundColor": "#07c160",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#07c160",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "",
+        "selectedIconPath": ""
+      },
+      {
+        "pagePath": "pages/chat/chat",
+        "text": "语音对话",
+        "iconPath": "",
+        "selectedIconPath": ""
+      },
+      {
+        "pagePath": "pages/pay/pay",
+        "text": "支付",
+        "iconPath": "",
+        "selectedIconPath": ""
+      }
+    ]
+  },
+  "requiredPrivateInfos": [
+    "record",
+    "camera"
+  ],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
