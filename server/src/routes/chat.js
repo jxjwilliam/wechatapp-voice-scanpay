@@ -6,6 +6,7 @@ const fs = require('fs');
 const { speechToText } = require('../services/asr');
 const { textToSpeech } = require('../services/tts');
 const { chat: deepseekChat } = require('../services/deepseek');
+const session = require('../services/session');
 
 const router = express.Router();
 
@@ -46,12 +47,15 @@ router.post('/voice', upload.single('audio'), async (req, res) => {
   }
 
   try {
+    // Step 0: 获取/创建会话上下文
+    const sessionId = req.get('X-Session-Id');
+    const { id: sid } = session.getOrCreate(sessionId);
+
     // Step 1: 语音识别 (ASR)
     console.log('[Voice] 开始语音识别...');
     userText = await speechToText(audioFile.path);
 
     if (!userText || userText.trim().length === 0) {
-      // 清理上传文件
       fs.unlink(audioFile.path, () => {});
       return res.json({
         success: false,
@@ -59,23 +63,31 @@ router.post('/voice', upload.single('audio'), async (req, res) => {
       });
     }
 
-    // Step 2: 大模型对话
-    console.log('[Voice] 调用 DeepSeek...');
-    const aiText = await deepseekChat(userText);
+    // Step 2: 追加用户消息到会话
+    session.addUserMessage(sid, userText);
 
-    // Step 3: 语音合成 (TTS)
+    // Step 3: 大模型对话（带上下文）
+    console.log('[Voice] 调用 DeepSeek...');
+    const context = session.getContext(sid);
+    const aiText = await deepseekChat(context);
+
+    // Step 4: 追加 AI 回复到会话
+    session.addAssistantMessage(sid, aiText);
+
+    // Step 5: 语音合成 (TTS)
     console.log('[Voice] 生成语音回复...');
     const audioBuffer = await textToSpeech(aiText);
 
-    // Step 4: 保存 TTS 音频
+    // Step 6: 保存 TTS 音频
     const ttsFileName = `${uuidv4()}.mp3`;
     const ttsPath = path.join(audioFile.destination, ttsFileName);
     fs.writeFileSync(ttsPath, audioBuffer);
 
-    // Step 5: 清理用户上传的原始音频（可选）
-    // fs.unlink(audioFile.path, () => {});
+    // Step 7: 清理用户上传的原始音频
+    fs.unlink(audioFile.path, (err) => {
+      if (err) console.error('[Voice] 清理原始音频失败:', err.message);
+    });
 
-    // 构建音频 URL
     const audioUrl = `/uploads/${ttsFileName}`;
 
     console.log('[Voice] 对话完成!');
@@ -84,7 +96,8 @@ router.post('/voice', upload.single('audio'), async (req, res) => {
       data: {
         userText,
         text: aiText,
-        audioUrl
+        audioUrl,
+        sessionId: sid
       }
     });
 
@@ -115,8 +128,21 @@ router.post('/text', async (req, res) => {
   }
 
   try {
-    const aiText = await deepseekChat(message);
-    res.json({ success: true, data: { text: aiText } });
+    // 获取/创建会话上下文
+    const sessionId = req.get('X-Session-Id');
+    const { id: sid } = session.getOrCreate(sessionId);
+
+    // 追加用户消息
+    session.addUserMessage(sid, message);
+
+    // 带上下文调用 DeepSeek
+    const context = session.getContext(sid);
+    const aiText = await deepseekChat(context);
+
+    // 追加 AI 回复
+    session.addAssistantMessage(sid, aiText);
+
+    res.json({ success: true, data: { text: aiText, sessionId: sid } });
   } catch (err) {
     console.error('[Text] 处理失败:', err.message);
     res.status(500).json({ success: false, message: err.message });
