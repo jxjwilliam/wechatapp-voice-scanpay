@@ -13,6 +13,15 @@ function _getHeaders(extra = {}) {
   return headers;
 }
 
+function _getUploadHeaders(extra = {}) {
+  const headers = { ...extra };
+  const sessionId = app.getSessionId();
+  if (sessionId) {
+    headers['X-Session-Id'] = sessionId;
+  }
+  return headers;
+}
+
 function request(url, options = {}) {
   return new Promise((resolve, reject) => {
     wx.request({
@@ -20,6 +29,7 @@ function request(url, options = {}) {
       method: options.method || 'GET',
       data: options.data || {},
       header: _getHeaders(options.header),
+      timeout: options.timeout || 60000,
       success: (res) => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(res.data);
@@ -32,13 +42,14 @@ function request(url, options = {}) {
   });
 }
 
-function uploadFile(url, filePath, name = 'audio', extraHeader = {}) {
+function uploadFile(url, filePath, name = 'audio', extraHeader = {}, timeout = 120000) {
   return new Promise((resolve, reject) => {
     const task = wx.uploadFile({
       url: app.globalData.serverUrl + url,
       filePath: filePath,
       name: name,
-      header: _getHeaders(extraHeader),
+      header: _getUploadHeaders(extraHeader),
+      timeout,
       success: (res) => {
         try {
           const data = JSON.parse(res.data);
@@ -47,8 +58,16 @@ function uploadFile(url, filePath, name = 'audio', extraHeader = {}) {
           reject(new Error('解析响应失败'));
         }
       },
-      fail: reject
+      fail: (err) => {
+        if (err && err.errMsg && err.errMsg.includes('timeout')) {
+          reject(new Error('语音处理超时，请重试'));
+          return;
+        }
+        reject(err);
+      }
     });
+
+    return task;
   });
 }
 
