@@ -23,7 +23,7 @@ async function speechToText(audioFilePath) {
     token: token,
     speech: speechBase64,
     len: audioBuffer.length
-  });
+  }, { timeout: 15000 });
 
   const result = response.data;
 

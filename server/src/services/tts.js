@@ -27,6 +27,7 @@ async function textToSpeech(text) {
       per: 0,       // 发音人: 0=女声, 1=男声, 3=情感女声, 4=情感男声
       aue: 3        // 音频格式: 3=mp3
     },
+    timeout: 15000,
     responseType: 'arraybuffer'
   });
 

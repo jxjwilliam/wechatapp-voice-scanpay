@@ -21,7 +21,7 @@ async function getAccessToken() {
     client_secret: BAIDU_SECRET_KEY
   };
 
-  const response = await axios.post(url, null, { params });
+  const response = await axios.post(url, null, { params, timeout: 10000 });
   accessToken = response.data.access_token;
   // 提前 60 秒过期，避免边界问题
   tokenExpiry = Date.now() + (response.data.expires_in - 60) * 1000;

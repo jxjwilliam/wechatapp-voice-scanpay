@@ -11,14 +11,17 @@ const SYSTEM_PROMPT = `你是一个智能语音助手，名字叫"小智"。请�
 
 /**
  * 调用 DeepSeek API 进行对话
- * @param {string} userMessage - 用户消息文本
+ * @param {string|Array} messages - 单条用户消息 或 完整对话历史（含 system prompt）
  * @returns {Promise<string>} AI 回复文本
  */
-async function chat(userMessage) {
-  const messages = [
-    { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: userMessage }
-  ];
+async function chat(messages) {
+  // 兼容旧调用：传入字符串时转为单轮对话
+  if (typeof messages === 'string') {
+    messages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: messages }
+    ];
+  }
 
   const response = await axios.post(
     `${DEEPSEEK_BASE_URL}/chat/completions`,
@@ -29,6 +32,7 @@ async function chat(userMessage) {
       max_tokens: 500
     },
     {
+      timeout: 30000,
       headers: {
         'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
         'Content-Type': 'application/json'
