@@ -57,7 +57,7 @@ class RecorderManager {
    * @param {Object} options
    * @param {number} options.duration - 最长录音时长(ms), 默认 60000
    * @param {number} options.sampleRate - 采样率, 默认 16000
-   * @param {string} options.format - 音频格式, 默认 'wav'
+    * @param {string} options.format - 音频格式, 默认 'pcm'
    */
   start(options = {}) {
     if (this._isRecording) {
@@ -70,7 +70,7 @@ class RecorderManager {
       sampleRate: options.sampleRate || 16000,
       numberOfChannels: 1,
       encodeBitRate: 48000,
-      format: options.format || 'wav'
+      format: options.format || 'pcm'
     });
   }
 

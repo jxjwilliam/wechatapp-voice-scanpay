@@ -1,16 +1,19 @@
 const app = getApp();
 const RecorderManager = require('../../utils/recorder');
 const AudioPlayer = require('../../utils/audio');
-const { uploadFile } = require('../../utils/api');
+const { uploadFile, request } = require('../../utils/api');
 
 Page({
   data: {
     messages: [],           // 对话历史
     isRecording: false,     // 是否正在录音
     isThinking: false,      // AI 思考中
+    thinkingText: '',       // 思考阶段提示文字
     recordingTime: 0,       // 录音计时
     recordingTimer: null,   // 计时器
-    showTextInput: false    // 是否显示文字输入
+    showTextInput: false,   // 是否显示文字输入
+    inputText: '',          // 文字输入内容
+    scrollToId: ''          // 滚动锚点
   },
 
   onLoad() {
@@ -66,11 +69,14 @@ Page({
 
   // 开始录音（长按触发）
   onRecordStart() {
-    // 先检查麦克风权限
+    // 防止重复触发和 AI 思考中时录音
+    if (this.data.isRecording || this.data.isThinking) return;
+
+    // 检查麦克风权限
     wx.authorize({
       scope: 'scope.record',
       success: () => {
-        this.recorder.start({ duration: 60000 });
+        this.recorder.start({ duration: 60000, format: 'pcm' });
       },
       fail: () => {
         wx.showModal({
@@ -214,7 +220,6 @@ Page({
     this._scrollToBottom();
 
     try {
-      const { request } = require('../../utils/api');
       const result = await request('/api/chat/text', {
         method: 'POST',
         data: { message: text }
@@ -259,12 +264,10 @@ Page({
   },
 
   _scrollToBottom() {
-    wx.nextTick(() => {
+    // 先清空再设值，强制 scroll-into-view 重新触发
+    this.setData({ scrollToId: '' });
+    setTimeout(() => {
       this.setData({ scrollToId: 'msg-bottom' });
-      // 清空 scrollToId 以允许下次触发
-      wx.nextTick(() => {
-        this.setData({ scrollToId: '' });
-      });
-    });
+    }, 50);
   }
 });
