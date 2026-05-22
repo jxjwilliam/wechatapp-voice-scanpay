@@ -55,6 +55,19 @@ basic/
         小程序自动下载播放 ←── AI 语音回复
 ```
 
+## Visual Overview
+
+Below are quick visual references for the main flows and screenshots. Replace these placeholder images in `assets/` with high-quality PNGs when available.
+
+![Flow Diagram](assets/1.png)
+
+![Architecture](assets/2.png)
+
+![Quickstart](assets/3.png)
+
+![Features](assets/4.png)
+
+
 ## 快速开始
 
 ### 1. 环境要求
@@ -234,6 +247,13 @@ GET /api/health → { "status": "ok", "timestamp": "..." }
 - 检查音频格式：当前使用 pcm/16000Hz/单声道，小程序录音默认符合
 - 如果用 MacBook 内置麦克风，尽量戴耳机或降低外放音量，避免扬声器回声影响识别
 - 查看后端控制台日志排查具体错误
+
+### 上传或超时问题
+
+- 若开发者工具中遇到 `timeout` 或 `上传失败`，先确认 `miniprogram/app.js` 的 `globalData.serverUrl` 指向运行中的后端（同一局域网），并且微信开发者工具已关闭域名校验。
+- 后端日志（`server` 目录终端）通常会显示更具体的错误堆栈（ASR / TTS / DeepSeek 请求失败）。
+
+If you want, I can replace the placeholder PNGs with real screenshots if you upload them, or I can generate simple illustrative diagrams.
 
 ### 后端无法连接？
 
