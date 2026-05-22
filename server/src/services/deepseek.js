@@ -41,7 +41,8 @@ async function chat(messages) {
   );
 
   const content = response.data.choices[0].message.content;
-  console.log('[DeepSeek] User:', userMessage);
+  const lastUserMessage = [...messages].reverse().find((message) => message.role === 'user');
+  console.log('[DeepSeek] User:', lastUserMessage ? lastUserMessage.content : '');
   console.log('[DeepSeek] AI:', content);
   return content;
 }

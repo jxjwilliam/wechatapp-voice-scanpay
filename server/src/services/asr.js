@@ -6,7 +6,7 @@ const { getAccessToken } = require('./baidu-auth');
  * 百度短语音识别 - 将音频转为文字
  * 文档: https://ai.baidu.com/tech/speech/asr
  * 
- * @param {string} audioFilePath - 音频文件路径 (wav格式, 16000Hz, 单声道)
+ * @param {string} audioFilePath - 音频文件路径 (pcm格式, 16000Hz, 单声道)
  * @returns {Promise<string>} 识别出的文字
  */
 async function speechToText(audioFilePath) {
@@ -16,9 +16,10 @@ async function speechToText(audioFilePath) {
   const speechBase64 = audioBuffer.toString('base64');
 
   const response = await axios.post('https://vop.baidu.com/server_api', {
-    format: 'wav',
+    format: 'pcm',
     rate: 16000,
     channel: 1,
+    dev_pid: 1537,
     cuid: 'weichat-miniprogram',
     token: token,
     speech: speechBase64,
