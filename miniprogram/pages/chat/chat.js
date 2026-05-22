@@ -128,8 +128,18 @@ Page({
     };
     this._addMessage(userMsg);
 
-    // 显示 AI 思考中
-    this.setData({ isThinking: true });
+    // 显示 AI 思考中（多阶段提示）
+    const stages = ['正在识别语音...', 'AI 思考中...', '生成语音回复...'];
+    this.setData({ isThinking: true, thinkingText: stages[0] });
+    let stageIdx = 0;
+    const stageTimer = setInterval(() => {
+      stageIdx++;
+      if (stageIdx < stages.length) {
+        this.setData({ thinkingText: stages[stageIdx] });
+      } else {
+        clearInterval(stageTimer);
+      }
+    }, 2000);
     this._scrollToBottom();
 
     try {
@@ -137,7 +147,12 @@ Page({
       const result = await uploadFile('/api/chat/voice', tempFilePath);
 
       if (result.success) {
-        const { userText, text, audioUrl } = result.data;
+        const { userText, text, audioUrl, sessionId } = result.data;
+
+        // 保存会话 ID（支持多轮对话）
+        if (sessionId) {
+          app.setSessionId(sessionId);
+        }
 
         // 更新用户消息的文字识别结果
         this._updateMessage(userMsg.id, {
@@ -167,6 +182,7 @@ Page({
       console.error('[Chat] 处理失败:', err);
       wx.showToast({ title: '网络错误，请重试', icon: 'none' });
     } finally {
+      clearInterval(stageTimer);
       this.setData({ isThinking: false });
       this._scrollToBottom();
     }
@@ -205,10 +221,17 @@ Page({
       });
 
       if (result.success) {
+        const { text, sessionId } = result.data;
+
+        // 保存会话 ID（支持多轮对话）
+        if (sessionId) {
+          app.setSessionId(sessionId);
+        }
+
         const aiMsg = {
           id: Date.now() + 1,
           type: 'ai',
-          content: result.data.text,
+          content: text,
           isVoice: false
         };
         this._addMessage(aiMsg);
@@ -237,9 +260,10 @@ Page({
 
   _scrollToBottom() {
     wx.nextTick(() => {
-      wx.pageScrollTo({
-        selector: '#msg-bottom',
-        duration: 200
+      this.setData({ scrollToId: 'msg-bottom' });
+      // 清空 scrollToId 以允许下次触发
+      wx.nextTick(() => {
+        this.setData({ scrollToId: '' });
       });
     });
   }
