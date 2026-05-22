@@ -2,10 +2,21 @@
 App({
   onLaunch() {
     console.log('[App] AI语音助手启动');
-    
-    // 获取系统信息
-    const systemInfo = wx.getSystemInfoSync();
-    this.globalData.systemInfo = systemInfo;
+
+    // 获取系统信息（lib 3.x 新 API，替代已废弃的 getSystemInfoSync）
+    try {
+      const deviceInfo = wx.getDeviceInfo();
+      const windowInfo = wx.getWindowInfo();
+      const appBaseInfo = wx.getAppBaseInfo();
+      this.globalData.systemInfo = {
+        ...deviceInfo,
+        ...windowInfo,
+        ...appBaseInfo
+      };
+    } catch (e) {
+      // 兼容旧版基础库，降级为老 API
+      this.globalData.systemInfo = wx.getSystemInfoSync();
+    }
   },
 
   globalData: {
