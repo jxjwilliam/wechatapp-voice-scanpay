@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const chatRoutes = require('./routes/chat');
 const paymentRoutes = require('./routes/payment');
+const { startCleanup } = require('./services/cleanup');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,6 +21,10 @@ app.use('/api/pay', paymentRoutes);
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
+
+// 启动定期文件清理
+const uploadsDir = path.join(__dirname, '..', 'uploads');
+startCleanup(uploadsDir);
 
 // Error handling
 app.use((err, req, res, next) => {
